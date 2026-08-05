@@ -14,12 +14,11 @@ from database import Base, build_engine
 
 @pytest.fixture(scope="session")
 def engine() -> Iterator[Engine]:
-    """Connect to the database configured outside the repository."""
-    database_url = os.getenv("DATABASE_URL", "").strip()
-    if not database_url:
-        pytest.skip(
-            "Set DATABASE_URL to the local PostgreSQL connection string."
-        )
+    """Connect to PostgreSQL or use an isolated in-memory database."""
+    database_url = os.getenv(
+        "DATABASE_URL",
+        "sqlite+pysqlite:///:memory:",
+    ).strip()
 
     database_engine = build_engine(database_url)
     Base.metadata.create_all(database_engine)
